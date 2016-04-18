@@ -5,7 +5,7 @@ The original library is the well known PCRE2(http://www.pcre.org) package.
 
 An extra effort was needed to make PCRE2 work in the kernel, because the original code consumes too much stack and the kernel has small stack.
 SLJIT code was also ported to maintain PCRE-JIT support inside the kernel.
-You can make use of PCRE kernel module, when you need PCRE library functions while programming inside the Linux kernel.
+You can make use of this kernel library, when you need PCRE functions while programming inside the Linux kernel.
 It provides all the PCRE2 functions along with JIT support.
 
 Based on the PCRE kernel module, I made two new text search engine which can be used in iptables as well as other places in the kernel. The first one is PCRE search engine and the second one is REGEX search engine.
