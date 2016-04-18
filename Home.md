@@ -12,15 +12,11 @@ Based on the PCRE kernel module, I made two new text search engine which can be 
 
 After installing PCRE LKM(libpcre2-x.ko) and PCRE text search engine(ts_pcre.ko), you can filter packets using PCRE syntax like this. ( netfilter string module make use of text search modules inside the kernel )
 
-    iptables -A INPUT -p icmp -m string --string "/(?>(a)|)*?(?>(a)|)+?(?>(a)|)??x/smi" --algo pcre -j DROP
+    iptables -A INPUT -p icmp -m string \
+    --string "/(?>(a)|)*?(?>(a)|)+?(?>(a)|)??x/smi" --algo pcre -j DROP
 
 The regex pattern is give in the format:
 
     /<regex>/options
     , where accepted options are [A|E|G|i|m|s|x] as in snort pcre rules.
-
-
-
-
-
 
