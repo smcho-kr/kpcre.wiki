@@ -19,6 +19,7 @@ The regex pattern is give in the format:
 
     /<regex>/options
     , where accepted (pcre2 compile) options are [A|E|G|i|m|s|x] as in snort pcre rules.
+
     A: PCRE2_ANCHORED
     E: PCRE2_DOLLAR_ENDONLY
     G: PCRE2_UNGREEDY
@@ -36,6 +37,7 @@ The regex pattern is give in the format:
 
     /<regex>/options
     , where accepted options are [N|G|f|p|i|m|s|x|1|2|3].
+
     N: REG_NOSUB
     G: REG_UNGREEDY
     f: REG_UTF
