@@ -13,7 +13,7 @@ Based on the PCRE kernel module, I made two new text search engines which can be
 After installing PCRE LKM(libpcre2-x.ko) and PCRE text search engine(ts_pcre.ko), you can filter packets using PCRE syntax like this. ( Netfilter string module makes use of text search modules inside the kernel )
 
     iptables -A INPUT -p icmp -m string \
-    --string "/(?>(a)|)*?(?>(a)|)+?(?>(a)|)??x/smi" --algo **pcre** -j DROP
+    --string "/(?>(a)|)*?(?>(a)|)+?(?>(a)|)??x/smi" --algo pcre -j DROP
 
 The regex pattern is give in the format:
 
@@ -31,7 +31,7 @@ The regex pattern is give in the format:
 There is also a POSIX REGEX text search engine.
 
     iptables -A INPUT -p icmp -m string \
-    --string "/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/smi" --algo **regex** -j DROP
+    --string "/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/smi" --algo regex -j DROP
 
 The regex pattern is give in the format:
 
