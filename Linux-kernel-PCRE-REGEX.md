@@ -1,5 +1,3 @@
-Linux kernel PCRE/REGEX
-
 This project provides a full-fledged PCRE(Perl Compatible Regular Expression) library kernel module.  
 The original library is the well known PCRE2(http://www.pcre.org) package.
 
