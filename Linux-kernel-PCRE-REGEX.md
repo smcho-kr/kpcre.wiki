@@ -1,12 +1,12 @@
 This project provides a full-fledged PCRE(Perl Compatible Regular Expression) library kernel module.  
 The original library is the well known PCRE2(http://www.pcre.org) package.
 
-A slight modification of the original code was needed to make PCRE2 work in the kernel, because the original code consumes too much stack and the kernel has small stack.
+Besides porting related stuff, additional modification of the original code was needed to make PCRE2 work inside the kernel because while the kernel has small stack, the original code consumes too much stack.
 SLJIT code was also ported to maintain PCRE-JIT support inside the kernel.
-You can make use of this kernel library, when you need PCRE functions while programming inside the Linux kernel.
+You can make use of this kernel library module, when you need PCRE functions while programming inside the Linux kernel.
 It provides all the PCRE2 functions along with JIT support.
 
-Based on the PCRE kernel module, I made two new text search engines which can be used in iptables as well as other places in the kernel. The first one is PCRE text search engine and the second one is REGEX text search engine.
+Based on the PCRE kernel module, two new text search engines were made which can be used in iptables as well as other places in the kernel. The first one is PCRE text search engine and the second one is REGEX text search engine.
 
 After installing PCRE LKM(libpcre2-x.ko) and PCRE text search engine(ts_pcre.ko), you can filter packets using PCRE syntax like this. ( Netfilter string module makes use of text search modules inside the kernel )
 
