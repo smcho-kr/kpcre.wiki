@@ -1,7 +1,7 @@
 This project provides a full-fledged PCRE(Perl Compatible Regular Expression) library kernel module.  
 The original library is the well known PCRE2(http://www.pcre.org) package.
 
-Besides porting related stuff, additional modification of the original code was needed to make PCRE2 work inside the kernel because while the kernel has small stack, the original code consumes too much stack.
+Besides porting related stuff, additional modification of the original code was needed to make PCRE2 work inside the kernel because the original code uses too much stack while the kernel has small stack.
 SLJIT code was also ported to maintain PCRE-JIT support inside the kernel.
 You can make use of this kernel library module, when you need PCRE functions while programming inside the Linux kernel.
 It provides all the PCRE2 functions along with JIT support.
