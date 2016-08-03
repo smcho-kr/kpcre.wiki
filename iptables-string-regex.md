@@ -3,7 +3,7 @@ First, download the [library kernel modules](https://github.com/xnsystems/kpcre)
 After installing PCRE LKM(libpcre2-x.ko) and REGEX text search engine(ts_regex.ko), you can filter packets using REGEX syntax like this. ( Netfilter string extension makes use of text search kernel modules. )
 
     iptables -A INPUT -p icmp -m string \
-    --string "/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/smi" --algo **regex** -j DROP
+    --string "/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/smi" --algo regex -j DROP
 
 The regex pattern is give in the format:
 
