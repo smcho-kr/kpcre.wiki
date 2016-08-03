@@ -8,7 +8,7 @@ After installing PCRE LKM(libpcre2-x.ko) and PCRE text search engine(ts_pcre.ko)
 The regex pattern is give in the format:
 
     /<regex>/options
-    , where accepted options are [A|E|G|i|m|s|x] as in _Snort_ PCRE rules.
+    , where accepted options are [A|E|G|i|m|s|x] as in Snort PCRE rules.
 
     A: PCRE2_ANCHORED
     If this option is set, the pattern is forced to be "anchored", that is, it is constrained to match only
