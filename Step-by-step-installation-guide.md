@@ -1,24 +1,24 @@
 Step by step installation guide on CentOS 7
 
-1) (as root) update your rpm packages and boot from the latest kernel
+1) (as root) update your rpm packages and boot from the latest kernel.
 
     [root@localhost ~]# yum update
     [root@localhost ~]# reboot
 
-2) install the necessary development tools
+2) install the necessary development tools, in case you don't already have them installed.
 
     [root@localhost ~]# yum groupinstall "Development Tools"
 
-3) get the source code from the repository, it will create "kpcre" directory
+3) get the source code from the repository, it will create "kpcre" directory.
 
     [root@localhost ~]# git clone https://github.com/xnsystems/kpcre.git
 
-4) change directory to kpcre, build the kernel modules and install them
+4) change directory to kpcre, build the kernel modules and install them.
 
     [root@localhost ~]# cd kpcre
     [root@localhost ~]# make modules modules_install
 
-5) execute "iptables" like the below
+5) execute "iptables" like the below.
 
     [root@localhost ~]# iptables -A INPUT -p icmp -m string --string "/ABCD.+/i" --algo regex -j DROP
 
