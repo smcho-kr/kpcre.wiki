@@ -8,6 +8,8 @@ It provides all the PCRE2 functions along with JIT(Just-in-time) compilation.
 
 Based on the PCRE kernel module, two new text search engines were made which can be used in iptables as well as other places in the kernel. The first one is PCRE text search engine and the second one is REGEX text search engine.
 
+For detailed instructions on how to build and install the kernel modules, refer to the [installation guide](https://github.com/xnsystems/kpcre/wiki/Step-by-step-installation-guide).
+
 After installing PCRE LKM(libpcre2-x.ko) and PCRE text search engine(ts_pcre.ko), you can filter packets using PCRE syntax like this. ( Netfilter string extension makes use of text search kernel modules. )
 
     iptables -A INPUT -p icmp -m string \
