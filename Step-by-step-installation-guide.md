@@ -49,8 +49,8 @@
 
 4) change directory to kpcre, build the kernel modules and install them.
 
-    root@ubuntu:~#  cd kpcre
-    root@ubuntu:~/kpcre#  make modules modules_install
+    root@ubuntu:~# cd kpcre
+    root@ubuntu:~/kpcre# make modules modules_install
 
 5) execute "iptables" like the below.
 
