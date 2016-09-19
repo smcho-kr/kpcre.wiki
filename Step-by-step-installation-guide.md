@@ -22,10 +22,10 @@ Step by step installation guide on CentOS 7
 
     [root@localhost ~]# iptables -A INPUT -p icmp -m string --string "/ABCD.+/i" --algo regex -j DROP
 
-6) it will get no replies because the ping packets contain "ABCDEFG.." in the payload.
+6) This will get no replies because the ping packets contain "ABCDEFG.." in the payload.
 
     [root@localhost ~]# ping -s 1400 127.0.0.1
 
-7) it will get ping replies because the ping packets don't contain "ABCDEFG..." in the payload. 
+7) This will get replies because the ping packets don't contain "ABCDEFG..." in the payload. 
 
     [root@localhost ~]# ping 127.0.0.1
