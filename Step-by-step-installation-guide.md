@@ -20,7 +20,7 @@ Step by step installation guide on CentOS 7
 
 5) execute "iptables" like the below.
 
-    [root@localhost ~]# iptables -A INPUT -p icmp -m string --string "/ABCD.+/i" --algo regex -j DROP
+    [root@localhost ~]# iptables -I INPUT -p icmp -m string --string "/ABCD.+/i" --algo regex -j DROP
 
 6) This will get no replies because the ping packets contain "ABCDEFG.." in the payload.
 
