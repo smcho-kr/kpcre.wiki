@@ -1,4 +1,4 @@
-First, download the [library kernel modules](https://github.com/xnsystems/kpcre) and  [**install them**](https://github.com/xnsystems/kpcre/wiki/Step-by-step-installation-guide).
+First, [**download the library kernel modules and install them**](https://github.com/xnsystems/kpcre/wiki/Step-by-step-installation-guide).
 
 After installing PCRE LKM(libpcre2-x.ko) and PCRE text search engine(ts_pcre.ko), you can filter packets using PCRE syntax like this. ( Netfilter string extension makes use of text search kernel modules. )
 
