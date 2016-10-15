@@ -18,7 +18,7 @@
     [root@localhost ~]# cd kpcre
     [root@localhost kpcre]# make modules modules_install
 
-5) execute "iptables" like the below.
+5) invoke "iptables" like the below.
 
     [root@localhost ~]# iptables -I INPUT -p icmp -m string --string "/ABCD.+/i" --algo regex -j DROP
 
@@ -52,7 +52,7 @@
     root@ubuntu:~# cd kpcre
     root@ubuntu:~/kpcre# make modules modules_install
 
-5) execute "iptables" like the below.
+5) invoke "iptables" like the below.
 
     root@ubuntu:~# iptables -I INPUT -p icmp -m string --string "/ABCD.+/i" --algo regex -j DROP
 
