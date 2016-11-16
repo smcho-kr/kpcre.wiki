@@ -1,7 +1,7 @@
-The following error could appear on x86 linux platform, when you use PCRE text search engine in iptables. 
-It just means that "kernel_fpu_begin()" is called in interrupt context.
-The warning message can be ignored because it is intended behavior.
-
+The following error could appear on x86 linux platform, when you use PCRE text search engine in iptables.  
+It just means that "kernel_fpu_begin()" is called in interrupt context.  
+The warning message would appear just once and it can be ignored because it is intended behavior.  
+```
 [76282.374287] ------------[ cut here ]------------
 [76282.374303] WARNING: at /usr/src/kernels/3.10.0-327.36.3.el7.x86_64/arch/x86/include/asm/i387.h:43 pcre2_jit_match_8+0x248/0x260 [libpcre2_8]()
 [76282.374306] Modules linked in: ts_pcre(OE) libpcre2_8(OE) libc(OE) pf_ring(OE) xt_string xt_CHECKSUM iptable_mangle ipt_MASQUERADE nf_nat_masquerade_ipv4 iptable_nat nf_nat_ipv4 nf_nat nf_conntrack_ipv4 nf_defrag_ipv4 xt_conntrack nf_conntrack ipt_REJECT tun bridge stp llc ebtable_filter ebtables ip6table_filter ip6_tables iptable_filter coretemp ppdev iTCO_wdt iTCO_vendor_support parport_pc kvm_intel i2c_i801 parport kvm pcspkr lpc_ich sg mfd_core ioatdma acpi_cpufreq i7core_edac edac_core shpchp nfsd auth_rpcgss nfs_acl lockd grace sunrpc ip_tables xfs libcrc32c sd_mod crc_t10dif crct10dif_generic crct10dif_common ata_generic pata_acpi crc32c_intel ata_piix serio_raw libata igb ptp pps_core i2c_algo_bit i2c_core dca dm_mirror dm_region_hash dm_log dm_mod [last unloaded: libc]
@@ -62,3 +62,4 @@ The warning message can be ignored because it is intended behavior.
 [76282.374632]  [<ffffffff81014b12>] do_notify_resume+0x92/0xb0
 [76282.374636]  [<ffffffff81646dfd>] int_signal+0x12/0x17
 [76282.374639] ---[ end trace d902a511f85f75f9 ]---
+```
