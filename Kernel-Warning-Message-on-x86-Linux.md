@@ -1,4 +1,4 @@
-The following error could appear on x86 linux platform, when you use PCRE text search engine in iptables.  
+The following warning message could appear on x86 linux platform, when you use PCRE text search engine in iptables.  
 It just means that "kernel_fpu_begin()" is called in interrupt context.  
 The warning message would appear just once and it can be ignored because it is intended behavior.  
 ```
