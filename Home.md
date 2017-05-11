@@ -14,8 +14,8 @@ For detailed instructions on how to build and install the kernel modules, refer 
 
 After installing PCRE LKM(libpcre2-x.ko) and PCRE text search engine(ts_pcre.ko), you can filter packets using PCRE syntax like this. ( Netfilter string extension makes use of text search kernel modules. )
 
-    iptables -A INPUT -p icmp -m string \
-    --string "/(?>(a)|)*?(?>(a)|)+?(?>(a)|)??x/smi" --algo pcre -j DROP
+    iptables -A FORWARD -p tcp --dport 80 -d www.xnsystems.com -m string \
+    --string "/GET \/documents\/.+/smi" --algo pcre -j DROP
 
 The regex pattern is give in the format:
 
