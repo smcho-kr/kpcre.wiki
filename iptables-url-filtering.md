@@ -8,7 +8,7 @@ When you access "http://www.xnsystems.com/product/" on the web browser, the typi
 
 To filter just "http://www.xnsystems.com/product/" at the gateway while forwarding the packets,
 
-    iptables -A FORWARD -p tcp --dport 80 -m string --string "/\/product\/ .+Host: www.xnsystems.com/si" --algo pcre -j DROP
+    iptables -A FORWARD -p tcp --dport 80 -m string --string "/\/product\/? .+Host: www.xnsystems.com/si" --algo pcre -j DROP
 
 or if you want to filter all the URLs which start with "http://www.xnsystems.com/product/"
 
