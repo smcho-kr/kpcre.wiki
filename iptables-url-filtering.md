@@ -1,4 +1,4 @@
-When you access "http://www.xnsystems.com/product/" on the web browser, the typical content of the packet looks this:
+When you access "http://www.xnsystems.com/product/" on a web browser, the typical content of the packet looks this:
 
     GET /product/ HTTP/1.1
     User-Agent: Wget/1.14 (linux-gnu)
@@ -6,7 +6,7 @@ When you access "http://www.xnsystems.com/product/" on the web browser, the typi
     Host: www.xnsystems.com
     Connection: Keep-Alive
 
-To filter just "http://www.xnsystems.com/product/" at the gateway while forwarding the packets,
+So, to filter just "http://www.xnsystems.com/product/" at the gateway while forwarding the packets,
 
     iptables -A FORWARD -p tcp --dport 80 -m string --string "/\/product\/? .+Host: www.xnsystems.com/si" --algo pcre -j DROP
 
