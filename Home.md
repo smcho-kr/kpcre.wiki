@@ -11,13 +11,13 @@ It offers the complete PCRE2 API along with support for JIT (Just-In-Time) compi
 Building on this PCRE kernel module, two new text search engines were developed for use in iptables as well as other kernel subsystems.
 The first is the PCRE text search engine, and the second is the REGEX text search engine.
 
-For detailed instructions on building and installing the kernel modules, please refer to the [installation guide] https://github.com/xnsystems/kpcre/wiki/Step-by-step-installation-guide).
+For detailed instructions on building and installing the kernel modules, please refer to the [installation guide] https://github.com/smcho-kr/kpcre/wiki/Step-by-step-installation-guide).
 
 Once the PCRE LKM (libpcre2-x.ko) and the PCRE text search engine (ts_pcre.ko) are installed, packet filtering using PCRE syntax becomes available, as shown below.
 The Netfilter string extension utilizes these text search kernel modules.
 
     iptables -A FORWARD -p tcp --dport 80 -m string \
-    --string "/\/documents\/.+Host: www.xnsystems.com/si" --algo pcre -j DROP
+    --string "/\/documents\/.+Host: www.smcho-kr.com/si" --algo pcre -j DROP
 
 The regex pattern is give in the format:
 
@@ -65,7 +65,7 @@ The regex pattern is give in the format:
 There is also a POSIX REGEX text search engine.
 
     iptables -A FORWARD -p tcp --dport 80 -m string \
-    --string "/\/documents\/.+Host: www.xnsystems.com/si" --algo regex -j DROP
+    --string "/\/documents\/.+Host: www.smcho-kr.com/si" --algo regex -j DROP
 
 The regex pattern is give in the format:
 
