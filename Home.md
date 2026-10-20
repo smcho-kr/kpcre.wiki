@@ -76,10 +76,13 @@ The regex pattern is give in the format:
     Do not report position of matches.
 
     G: REG_UNGREEDY
+    Quantifiers are non-greedy by default; adding `?` makes them greedy.
 
     f: REG_UTF
+    Treat the pattern and subject as UTF-encoded text; both must contain valid UTF data.
 
     p: REG_UCP
+    Use Unicode character properties for character classes such as `\w` and `\d`.
 
     i: REG_ICASE
     Do not differentiate case.
@@ -88,6 +91,7 @@ The regex pattern is give in the format:
     Match-any-character operators don't match a newline.
 
     s: REG_DOTALL
+    The dot (`.`) also matches newline characters.
 
     x: REG_EXTENDED
     Use POSIX Extended Regular Expression syntax when interpreting regex.
@@ -102,3 +106,4 @@ The regex pattern is give in the format:
     The match-end-of-line operator always fails to match (but see the compilation flag REG_NEWLINE above).
 
     3: REG_NOTEMPTY
+    Do not accept an empty match; the matched text must contain at least one character.
