@@ -339,7 +339,7 @@ These commands affect the live ruleset and are not automatically persistent. Sav
 ## References
 
 - [Project README and JIT requirements](https://github.com/smcho-kr/kpcre#readme)
-- [Wiki home: regex format and supported options](https://github.com/smcho-kr/kpcre/wiki)
+- [Project overview: regex format and supported options](https://github.com/smcho-kr/kpcre/wiki/Project-Overview-and-Regex-Options)
 - [Step-by-step installation guide](https://github.com/smcho-kr/kpcre/wiki/Step-by-step-installation-guide)
 - [ts_pcre implementation and block-matching limitation](https://github.com/smcho-kr/kpcre/blob/master/ts_pcre/ts_pcre.c)
 - [iptables extensions manual: string, LOG, NFLOG, and limit](https://man7.org/linux/man-pages/man8/iptables-extensions.8.html)
