@@ -17,7 +17,7 @@ Once the PCRE LKM (libpcre2-x.ko) and the PCRE text search engine (ts_pcre.ko) a
 The Netfilter string extension utilizes these text search kernel modules.
 
     iptables -A FORWARD -p tcp --dport 80 -m string \
-    --string "/\/documents\/.+Host: www.smcho-kr.com/si" --algo pcre -j DROP
+    --string "/\/documents\/.+Host: www.example.com/si" --algo pcre -j DROP
 
 The regex pattern is give in the format:
 
@@ -65,7 +65,7 @@ The regex pattern is give in the format:
 There is also a POSIX REGEX text search engine.
 
     iptables -A FORWARD -p tcp --dport 80 -m string \
-    --string "/\/documents\/.+Host: www.smcho-kr.com/si" --algo regex -j DROP
+    --string "/\/documents\/.+Host: www.example.com/si" --algo regex -j DROP
 
 The regex pattern is give in the format:
 
