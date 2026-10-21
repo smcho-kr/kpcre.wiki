@@ -1,4 +1,4 @@
-Use `ts_pcre.ko` with the iptables string match (`-m string --algo pcre`) to inspect packet bytes with Perl-compatible regular expressions. This cookbook covers common filtering and alerting tasks, from restricting a plaintext HTTP service to detecting suspicious requests.
+Use `ts_pcre.ko` with the iptables string match (`-m string --algo pcre`) to inspect packet bytes with Perl-compatible regular expressions. This cookbook covers common filtering and alerting tasks, from restricting a plaintext HTTP service to detecting suspicious requests. For HTTPS-facing services, see section 2.1 for a TLS-terminating reverse proxy and inspection of its separate plaintext backend connection.
 
 **These are illustrative rules, not a complete firewall or a tested production ruleset.** Start with logging in an isolated VM, inspect false positives, and enable blocking only when the behavior is understood. No rules on this page have been executed against your system.
 
@@ -52,6 +52,58 @@ The jump must precede broad ACCEPT rules, especially `ESTABLISHED,RELATED` accep
 
 All commands below use IPv4 `iptables`. IPv6 requires corresponding `ip6tables` rules and verification of module/backend support; otherwise it can bypass the IPv4 policy.
 
+### 2.1. Making HTTP signatures useful behind an HTTPS reverse proxy
+
+Most modern public web applications use HTTPS. The HTTP examples below are useful only where an actual plaintext HTTP segment exists; installing a regex rule on incoming TCP port 443 does not decrypt TLS.
+
+A practical deployment keeps HTTPS on the client side and inspects a separate HTTP connection to the backend:
+
+```text
+CLIENT -- HTTPS --> REVERSE PROXY (TLS endpoint) -- HTTP/1.x --> SERVER
+                           |
+                    iptables + ts_pcre
+                    inspect the backend connection
+```
+
+**Apache HTTP Server can be the reverse proxy and HTTPS endpoint.** Enable `mod_ssl`, `mod_proxy`, and `mod_proxy_http` using your distribution's module-loading mechanism. A minimal illustrative virtual host is:
+
+```apache
+# Ensure Listen 443 is configured once, outside the virtual host.
+<VirtualHost *:443>
+    ServerName proxy.example.com
+    SSLEngine on
+    SSLCertificateFile "/path/to/fullchain.pem"
+    SSLCertificateKeyFile "/path/to/privkey.pem"
+
+    ProxyRequests Off
+    ProxyPreserveHost On
+    ProxyPass        "/" "http://192.0.2.10:8080/"
+    ProxyPassReverse "/" "http://192.0.2.10:8080/"
+</VirtualHost>
+```
+
+Replace the hostname, certificate paths, and documentation-only backend address with your own values. This is not a complete Apache/TLS hardening guide. The `http://` backend URL is intentional: Apache terminates client TLS and uses a new, plaintext HTTP connection to the server. `ProxyPassReverse` rewrites applicable backend redirect headers, and `ProxyRequests Off` avoids enabling forward-proxy service. Validate the Apache configuration before applying it; no service configuration is changed by this document.
+
+**On the reverse-proxy host, locally generated backend requests traverse OUTPUT, not INPUT or FORWARD.** As an alternative to the INPUT setup in section 2, create the shared chain once and attach it to the specific backend connection:
+
+```sh
+BACKEND_IP=192.0.2.10
+BACKEND_PORT=8080
+iptables -N KPCRE_HTTP
+iptables -I OUTPUT 1 -p tcp -d "$BACKEND_IP" --dport "$BACKEND_PORT" -j KPCRE_HTTP
+```
+
+Do not recreate `KPCRE_HTTP` if it already exists. If switching from the earlier INPUT setup, remove that INPUT jump if it is no longer needed. Append any of Examples 2 through 7 to this same chain without changing their regexes. Restricting the jump by backend address and port avoids running the regexes on unrelated outgoing traffic. Keep the rule-ordering precautions from section 2; this alternative adds no ACCEPT rule. For Example 1, use the corresponding scoped OUTPUT jump shown there after creating its IDS chain.
+
+Other deployment details matter:
+
+- Nginx and HAProxy can implement the same TLS-termination pattern. For open-source Varnish Cache, a common arrangement is `CLIENT -- HTTPS --> Hitch -- plaintext --> Varnish -- HTTP --> SERVER`. Hitch handles TLS; Varnish handles HTTP caching/proxying. Varnish Enterprise also has native TLS options. See [Varnish's TLS documentation](https://docs.varnish-software.com/book/operations/tls).
+- Inspect actual plaintext **HTTP/1.x** bytes. Frontend HTTP/2 or HTTP/3 is acceptable if the proxy emits HTTP/1.x toward the inspected backend. TLS termination alone does not decode HTTP/2 header compression; Hitch, for example, forwards the negotiated application protocol rather than translating HTTP/2 into HTTP/1.1.
+- Backend-path inspection sees only requests actually sent to the backend. A cache hit or a request handled locally by the proxy does not cross that path. To inspect before a cache, use a suitable plaintext HTTP/1.x TCP hop before the cache or the proxy's own application-layer controls. Unix-domain sockets do not pass through iptables.
+- For a backend on the same host, an IP connection over loopback can be inspected in OUTPUT; place the jump before any broad loopback ACCEPT. Container/network-namespace deployments may instead require rules inside the proxy's namespace or on the actual host FORWARD path. Confirm the real packet path rather than assuming host OUTPUT applies everywhere.
+- The proxy can rewrite paths, methods, and headers; signatures see the backend request, not necessarily the original client request. The sample preserves Host, but other proxy configurations may not. Packet logs normally identify the proxy-side connection, not the original client address; correlate them with trusted proxy access logs.
+- Keep plaintext backend traffic on a trusted, isolated network and restrict backend access to the proxy. If backend TLS or mTLS is required, do not disable it merely to enable regex matching; use a WAF or proxy-native filtering instead. TLS termination does not remove the packet/block-splitting limitations or make these signatures a complete WAF. Benchmark actual traffic before making performance claims.
+
 ## 3. Practical examples
 
 The HTTP method signatures below are unanchored byte signatures, not validated request lines. They can also match a method-name suffix (for example, `XGET`) or request-like text elsewhere in the scanned bytes. Anchoring with `^` does not turn packet scanning into HTTP parsing.
@@ -69,6 +121,14 @@ iptables -A KPCRE_IDS -m string --algo pcre \
 iptables -A KPCRE_IDS -j RETURN
 iptables -I INPUT 1 -p tcp --dport 80 -j KPCRE_IDS
 ```
+
+For the reverse-proxy deployment in section 2.1, replace the final INPUT jump above with this command **after** creating `KPCRE_IDS`. Use the same backend variables as the HTTP-chain setup:
+
+```sh
+iptables -I OUTPUT 1 -p tcp -d "$BACKEND_IP" --dport "$BACKEND_PORT" -j KPCRE_IDS
+```
+
+Install this IDS jump after the HTTP-chain jump so insertion at position 1 lets it log before a later HTTP-chain DROP. Otherwise, an earlier DROP can prevent the alert.
 
 This is **alert-only**. LOG is non-terminating; the packet returns to the existing policy, which decides whether it is accepted. The prefix identifies the signature, not a decoded request. Retransmissions may produce duplicate alerts. The limit is shared by this rule, not per source; excess matches are not logged, and counters on this limited rule count only packets that pass the limiter. It is not a complete event record.
 
@@ -194,6 +254,17 @@ curl --http1.1 --noproxy '*' --max-time 3 --path-as-is http://SERVER_IP/../priva
 curl --http1.1 --noproxy '*' --max-time 3 -X TRACE http://SERVER_IP/
 ```
 
+For the reverse-proxy deployment, keep the client request encrypted and test through the configured proxy hostname instead of connecting directly to the backend. With a valid certificate and a working route to a test backend, for example:
+
+```sh
+curl --http1.1 --noproxy '*' --max-time 5 https://proxy.example.com/
+curl --http1.1 --noproxy '*' --max-time 5 https://proxy.example.com/.env
+iptables -nvxL KPCRE_HTTP --line-numbers
+iptables -nvxL OUTPUT --line-numbers
+```
+
+Replace the hostname with your own. Generate the curl requests on a test client, and read the counters on the proxy host. Confirm that the request is actually forwarded to the intended backend rather than served from a cache. A DROP on the backend connection may cause a proxy timeout or a 5xx response, not necessarily a client-side TCP timeout. Check counters and proxy/backend logs to distinguish a signature match from a routing or server error.
+
 The normal request is a negative control. The others exercise Examples 1/2, 3, 4, 5, 6, and 7 respectively when the corresponding rule is installed. A timeout alone is not proof of a match: inspect rule counters and logs, and compare with the baseline firewall/server behavior. Segmentation can make even these small test requests miss.
 
 For Examples 8 and 9, generate only dummy credentials from the inspected host to an isolated test server. Never send real credentials over plaintext just to test a rule. Confirm both a known match and a benign nonmatch.
@@ -220,18 +291,34 @@ For a small set of plaintext signatures, `ts_pcre` plus LOG/NFLOG can replace a 
 
 ## 6. Cleanup and persistence
 
-Remove the jumps before deleting the custom chains. Run only the commands corresponding to examples you actually installed.
+Remove all installed jumps before deleting the custom chains. Run only the commands corresponding to the setup you actually used.
+
+For the direct-service INPUT setup:
 
 ```sh
 iptables -D INPUT -p tcp --dport 80 -j KPCRE_IDS
 iptables -D INPUT -p tcp --dport 80 -j KPCRE_HTTP
+```
+
+For the reverse-proxy OUTPUT setup, use your actual backend values and delete only the jump(s) you installed:
+
+```sh
+BACKEND_IP=192.0.2.10
+BACKEND_PORT=8080
+iptables -D OUTPUT -p tcp -d "$BACKEND_IP" --dport "$BACKEND_PORT" -j KPCRE_IDS
+iptables -D OUTPUT -p tcp -d "$BACKEND_IP" --dport "$BACKEND_PORT" -j KPCRE_HTTP
+```
+
+If you used FORWARD or another namespace, remove its jumps there too. After all references to each custom chain have been removed, flush and delete the chains you created:
+
+```sh
 iptables -F KPCRE_IDS
 iptables -X KPCRE_IDS
 iptables -F KPCRE_HTTP
 iptables -X KPCRE_HTTP
 ```
 
-If you used FORWARD, delete those jumps there instead. To remove Examples 8 and 9, list OUTPUT with line numbers and delete only the matching rules, re-listing after each deletion because numbers change:
+To remove Examples 8 and 9, list OUTPUT with line numbers and delete only the matching rules, re-listing after each deletion because numbers change:
 
 ```sh
 iptables -nvxL OUTPUT --line-numbers
@@ -250,4 +337,7 @@ These commands affect the live ruleset and are not automatically persistent. Sav
 - [Step-by-step installation guide](https://github.com/smcho-kr/kpcre/wiki/Step-by-step-installation-guide)
 - [ts_pcre implementation and block-matching limitation](https://github.com/smcho-kr/kpcre/blob/master/ts_pcre/ts_pcre.c)
 - [iptables extensions manual: string, LOG, NFLOG, and limit](https://man7.org/linux/man-pages/man8/iptables-extensions.8.html)
+- [Apache HTTP Server reverse proxy guide](https://httpd.apache.org/docs/2.4/howto/reverse_proxy.html)
+- [Apache SSL/TLS configuration guide](https://httpd.apache.org/docs/2.4/ssl/ssl_howto.html)
+- [Varnish TLS termination and Hitch](https://docs.varnish-software.com/book/operations/tls)
 - [Kernel xt_string interface and pattern-size limit](https://github.com/torvalds/linux/blob/master/include/uapi/linux/netfilter/xt_string.h)
