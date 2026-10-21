@@ -287,6 +287,12 @@ If insertion fails, check the module dependencies, kernel log, JIT compatibility
 - **Heuristic matches:** false positives and false negatives are expected. Case-insensitive byte matching is not URL decoding, canonicalization, or authentication. Anchors refer to the current block, not an entire application message. `^`, `$`, `\A`, `\z`, and boundary-sensitive assertions see individual blocks; a block boundary is not necessarily a packet-payload or protocol-message boundary.
 - **Kernel-path cost:** untrusted data drives regex execution. Narrow traffic with cheap protocol/port/address matches first, avoid nested ambiguous quantifiers and unbounded wildcards, and measure CPU, latency, memory, and packet loss under realistic hostile traffic. JIT can provide much faster matching on compatible kernels, but does not remove denial-of-service risks. A LOG rate limit placed after the regex limits logging, not regex work.
 
+### Potential speed advantage within the supported scope
+
+For packet-local plaintext signatures that fit this engine's supported scope, JIT-enabled `ts_pcre` **may provide much faster detection than a full Snort inspection pipeline**. Matching runs directly in the Netfilter kernel path, without handing each inspected packet to a separate userspace IDS, and avoids stream/protocol processing that these narrowly scoped rules do not require. This is an architectural opportunity for lower inspection overhead, not a comparison of equivalent security coverage: Snort performs additional work that `ts_pcre` does not implement.
+
+The actual advantage depends on the signatures, traffic, CPU, kernel/JIT configuration, logging, and Snort version and configuration. No controlled, apples-to-apples Snort benchmark is presented on this page, so this is a potential benefit, not a measured or guaranteed speedup. Benchmark both approaches on the target workload, including detection misses and false positives as well as throughput, CPU cost, and latency.
+
 For a small set of plaintext signatures, `ts_pcre` plus LOG/NFLOG can replace a small Snort IDS deployment's basic alerting role. Adding DROP rules gives limited inline intrusion prevention (IPS), not just detection. For reliable stream-aware inspection, maintained rule feeds, protocol parsing, or operational alert handling, use Snort, Suricata, a WAF, or the relevant service's native controls instead.
 
 ## 6. Cleanup and persistence
