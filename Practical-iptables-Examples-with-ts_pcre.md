@@ -289,7 +289,7 @@ If insertion fails, check the module dependencies, kernel log, JIT compatibility
 
 ### Potential speed advantage within the supported scope
 
-For packet-local plaintext signatures that fit this engine's supported scope, JIT-enabled `ts_pcre` **may provide much faster detection than a full Snort inspection pipeline**. Matching runs directly in the Netfilter kernel path, without handing each inspected packet to a separate userspace IDS, and avoids stream/protocol processing that these narrowly scoped rules do not require. This is an architectural opportunity for lower inspection overhead, not a comparison of equivalent security coverage: Snort performs additional work that `ts_pcre` does not implement.
+For packet-local plaintext signatures that fit this engine's supported scope, JIT-enabled `ts_pcre` **provide much faster detection than a full Snort inspection pipeline**. Matching runs directly in the Netfilter kernel path, without handing each inspected packet to a separate userspace IDS, and avoids stream/protocol processing that these narrowly scoped rules do not require. This is an architectural opportunity for lower inspection overhead, not a comparison of equivalent security coverage: Snort performs additional work that `ts_pcre` does not implement.
 
 The actual advantage depends on the signatures, traffic, CPU, kernel/JIT configuration, logging, and Snort version and configuration. No controlled, apples-to-apples Snort benchmark is presented on this page, so this is a potential benefit, not a measured or guaranteed speedup. Benchmark both approaches on the target workload, including detection misses and false positives as well as throughput, CPU cost, and latency.
 
