@@ -1,5 +1,9 @@
 # Practical iptables Examples with ts_pcre
 
+[Native nftables regex](https://github.com/smcho-kr/kpcre/wiki/Native-nftables-Regex) — TCP/UDP payload matching, optional TCP windows, native frontend build, and backup-protected installation.
+
+[IDS module: TCP patterns across configurable packet windows](https://github.com/smcho-kr/kpcre/wiki/IDS-Module-Guide) — installation, N-packet configuration, limits, and VM validation.
+
 [Project overview and regex options](https://github.com/smcho-kr/kpcre/wiki/Project-Overview-and-Regex-Options) | [Installation guide](https://github.com/smcho-kr/kpcre/wiki/Step-by-step-installation-guide)
 
 Use `ts_pcre.ko` with the iptables string match (`-m string --algo pcre`) to inspect packet bytes with Perl-compatible regular expressions. This cookbook covers common filtering and alerting tasks, from restricting a plaintext HTTP service to detecting suspicious requests. For HTTPS-facing services, see section 2.1 for a TLS-terminating reverse proxy and inspection of its separate plaintext backend connection.
@@ -41,7 +45,7 @@ This is syntax only; remove this demo rule with the identical command using `-D 
 Back up the existing IPv4 rules first. Use an out-of-band console when changing a remote firewall. Do not flush the ruleset or change default policies to try these examples.
 
 ```sh
-iptables-save > /root/iptables.before-kpcre.rules
+iptables-save > iptables.before-kpcre.rules
 iptables -N KPCRE_HTTP
 iptables -I INPUT 1 -p tcp --dport 80 -j KPCRE_HTTP
 ```
@@ -338,7 +342,7 @@ iptables -D OUTPUT N
 
 Remove the syntax-demo rule from section 1 too if it is still present. Unload `ts_pcre` only after removing every rule that references it, including rules in other tables or IPv6 rulesets.
 
-These commands affect the live ruleset and are not automatically persistent. Save only the validated final rules using your distribution's firewall mechanism. The backup can be restored with `iptables-restore < /root/iptables.before-kpcre.rules`, but that replaces the IPv4 ruleset and discards intervening changes; use it only with a deliberate rollback plan.
+These commands affect the live ruleset and are not automatically persistent. Save only the validated final rules using your distribution's firewall mechanism. The backup can be restored with `iptables-restore < iptables.before-kpcre.rules`, but that replaces the IPv4 ruleset and discards intervening changes; use it only with a deliberate rollback plan.
 
 ## References
 

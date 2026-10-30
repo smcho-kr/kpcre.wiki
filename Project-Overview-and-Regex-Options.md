@@ -1,5 +1,10 @@
 # Linux Kernel PCRE REGEX
 
+For native nftables `regex "PATTERN"`, TCP/UDP inspection and configurable TCP
+windows, see the [Native nftables Regex guide](https://github.com/smcho-kr/kpcre/wiki/Native-nftables-Regex).
+For iptables connection-aware inspection, see the [IDS Module Guide](https://github.com/smcho-kr/kpcre/wiki/IDS-Module-Guide).
+The older text-search interfaces and their pattern options are described below.
+
 This project delivers a full-featured PCRE (Perl Compatible Regular Expressions) kernel module for the Linux kernel.
 It is based on the well-known PCRE2 library (http://www.pcre.org/).
 

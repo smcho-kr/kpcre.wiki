@@ -1,70 +1,58 @@
-#1. Installation guide on CentOS
+# Compile and install from source
 
-1) (as root) update your rpm packages and boot from the latest kernel.
+The default 8-bit build installs six kernel modules, including `xt_ids.ko` and
+`nft_regex.ko`, and automatically builds/installs the IDS userspace extension.
+Use a C toolchain, matching kernel headers, xtables development headers, and
+pkg-config. On Debian/Ubuntu:
 
-    [root@localhost ~]# yum update
-    
-    [root@localhost ~]# reboot
+```sh
+sudo apt-get install build-essential linux-headers-$(uname -r) libxtables-dev pkg-config git
+git clone https://github.com/smcho-kr/kpcre.git
+cd kpcre
+make CODE_WIDTH=8 modules
+sudo make CODE_WIDTH=8 modules_install
+```
 
-2) install the necessary development tools, in case you don't already have them installed.
+Use `make clean` before rebuilding after kernel or library ABI changes. Normal
+installation does not load modules or create firewall rules. Exercise runtime
+changes in an isolated VM before deployment. Review the
+[JIT requirements](https://github.com/smcho-kr/kpcre/blob/master/docs/kernel-jit-executable-memory.md)
+for stock-kernel compatibility, Kprobes, lockdown, IBT/CFI, and module signing.
 
-    [root@localhost ~]# yum groupinstall "Development Tools"
+## iptables text search and IDS
 
-3) get the source code from the repository, it will create "kpcre" directory.
+Load the intended engine after installation:
 
-    [root@localhost ~]# git clone https://github.com/xnsystems/kpcre.git
+```sh
+sudo modprobe ts_pcre
+# Or, for the separate connection-aware match:
+sudo modprobe xt_ids window_packets=4
+```
 
-4) change directory to kpcre, build the kernel modules and install them.
+`-m string --algo pcre` and `-m string --algo regex` retain their existing
+interfaces. The separate IDS match uses `-m ids --regex PATTERN`, with
+`window_packets=1..8` and default 2. See the
+[IDS module guide](https://github.com/smcho-kr/kpcre/wiki/IDS-Module-Guide)
+for rule placement, configuration, and limits. Inspection failures can drop
+packets even with a LOG target.
 
-    [root@localhost ~]# cd kpcre
-    
-    [root@localhost kpcre]# make modules modules_install
+## Native nftables
 
-5) invoke "iptables" like the below.
+Build the regex-enabled native command explicitly:
 
-    [root@localhost ~]# iptables -I INPUT -p icmp -m string --string "/ABCD.+/i" --algo regex -j DROP
+```sh
+make nft_userspace
+```
 
-6) This will get no replies because the ping packets contain "ABCDEFG.." in the payload.
+The build reports the executable's location. Use that command for every rule
+operation involving the native regex expression. Kernel/DKMS installation does
+not replace the system `nft` command or shared libraries. Explicit command
+replacement uses the supplied verified backup/restore procedure.
 
-    [root@localhost ~]# ping -s 1400 127.0.0.1
+The native module supports TCP `window_packets=1..8` with default 1. UDP remains
+per-datagram. Native and IDS configuration/state are independent. See the
+[native nftables guide](https://github.com/smcho-kr/kpcre/wiki/Native-nftables-Regex)
+for frontend dependencies, installation, examples, and failure behavior.
 
-7) This will get replies because the ping packets don't contain "ABCDEFG..." in the payload. 
-
-    [root@localhost ~]# ping 127.0.0.1
-
-
-#2. Installation guide on Ubuntu
-
-1) (as root) update your deb packages and boot from the latest kernel.
-
-    root@ubuntu:\~# apt-get update
-    
-    root@ubuntu:\~# apt-get upgrade
-    
-    root@ubuntu:\~# reboot
-
-2) install git, in case you don't already have it installed.
-
-    root@ubuntu:\~# apt-get install git
-
-3) get the source code from the repository, it will create "kpcre" directory.
-
-    root@ubuntu:\~# git clone https://github.com/xnsystems/kpcre.git
-
-4) change directory to kpcre, build the kernel modules and install them.
-
-    root@ubuntu:\~# cd kpcre
-    
-    root@ubuntu:\~/kpcre# make modules modules_install
-
-5) invoke "iptables" like the below.
-
-    root@ubuntu:\~# iptables -I INPUT -p icmp -m string --string "/ABCD.+/i" --algo regex -j DROP
-
-6) This will get no replies because the ping packets contain "ABCDEFG.." in the payload.
-
-    root@ubuntu:\~# ping -s 1400 127.0.0.1
-
-7) This will get replies because the ping packets don't contain "ABCDEFG..." in the payload. 
-
-    root@ubuntu:\~# ping 127.0.0.1
+For automatic kernel-update installation, follow the
+[DKMS installation guide](https://github.com/smcho-kr/kpcre/wiki/Step-by-step-installation-guide).

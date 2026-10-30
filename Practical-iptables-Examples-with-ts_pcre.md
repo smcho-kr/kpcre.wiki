@@ -37,7 +37,7 @@ This is syntax only; remove this demo rule with the identical command using `-D 
 Back up the existing IPv4 rules first. Use an out-of-band console when changing a remote firewall. Do not flush the ruleset or change default policies to try these examples.
 
 ```sh
-iptables-save > /root/iptables.before-kpcre.rules
+iptables-save > iptables.before-kpcre.rules
 iptables -N KPCRE_HTTP
 iptables -I INPUT 1 -p tcp --dport 80 -j KPCRE_HTTP
 ```
@@ -334,7 +334,7 @@ iptables -D OUTPUT N
 
 Remove the syntax-demo rule from section 1 too if it is still present. Unload `ts_pcre` only after removing every rule that references it, including rules in other tables or IPv6 rulesets.
 
-These commands affect the live ruleset and are not automatically persistent. Save only the validated final rules using your distribution's firewall mechanism. The backup can be restored with `iptables-restore < /root/iptables.before-kpcre.rules`, but that replaces the IPv4 ruleset and discards intervening changes; use it only with a deliberate rollback plan.
+These commands affect the live ruleset and are not automatically persistent. Save only the validated final rules using your distribution's firewall mechanism. The backup can be restored with `iptables-restore < iptables.before-kpcre.rules`, but that replaces the IPv4 ruleset and discards intervening changes; use it only with a deliberate rollback plan.
 
 ## References
 
